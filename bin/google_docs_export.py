@@ -340,6 +340,74 @@ def output_base_name(
     return "__".join(parts)
 
 
+def error_entry(parsed_ref: dict[str, str | None], error: Exception) -> dict:
+    return {
+        "document_id": parsed_ref["document_id"],
+        "tab_id": parsed_ref["tab_id"],
+        "source_ref": parsed_ref["source_ref"],
+        "error": str(error),
+    }
+
+
+def export_ref(
+    docs_service: Any,
+    http_error_cls: Any,
+    parsed_ref: dict[str, str | None],
+    args: argparse.Namespace,
+    output_dir: Path,
+) -> list[dict]:
+    """Write one document ref's tabs to output_dir, and return manifest entries."""
+    document_id = parsed_ref["document_id"]
+    assert document_id is not None
+    try:
+        document_payload = (
+            docs_service.documents()
+            .get(
+                documentId=document_id,
+                includeTabsContent=True,
+            )
+            .execute()
+        )
+    except http_error_cls as error:
+        return [error_entry(parsed_ref, error)]
+
+    try:
+        tab_exports = select_tab_exports(document_payload, parsed_ref, args.all_tabs)
+    except KeyError as error:
+        return [error_entry(parsed_ref, error)]
+
+    entries = []
+    for tab_export in tab_exports:
+        base_name = output_base_name(
+            document_id,
+            tab_export["tab_id"],
+            tab_export["tab_title"],
+        )
+        metadata = {
+            "document_id": document_id,
+            "document_title": document_payload.get("title", ""),
+            "tab_id": tab_export["tab_id"],
+            "tab_title": tab_export["tab_title"],
+            "source_ref": parsed_ref["source_ref"],
+            "output_base_name": base_name,
+            "text_length": len(tab_export["text"] or ""),
+        }
+
+        if args.format in ("txt", "both"):
+            (output_dir / f"{base_name}.txt").write_text(
+                tab_export["text"] or "",
+                encoding="utf-8",
+            )
+        if args.format in ("json", "both"):
+            (output_dir / f"{base_name}.json").write_text(
+                json.dumps(metadata, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+
+        entries.append(metadata)
+    return entries
+
+
 def main() -> int:
     args = parse_args()
     google_clients = import_google_clients()
@@ -354,77 +422,21 @@ def main() -> int:
         return 2
 
     creds = credentials_from_file(credentials_path, token_path, google_clients)
-    build = google_clients["build"]
-    http_error_cls = google_clients["HttpError"]
-    docs_service = build("docs", "v1", credentials=creds, cache_discovery=False)
+    docs_service = google_clients["build"](
+        "docs", "v1", credentials=creds, cache_discovery=False
+    )
 
     manifest = []
     for parsed_ref in parsed_refs:
-        document_id = parsed_ref["document_id"]
-        assert document_id is not None
-        try:
-            document_payload = (
-                docs_service.documents()
-                .get(
-                    documentId=document_id,
-                    includeTabsContent=True,
-                )
-                .execute()
+        manifest.extend(
+            export_ref(
+                docs_service,
+                google_clients["HttpError"],
+                parsed_ref,
+                args,
+                output_dir,
             )
-        except http_error_cls as error:
-            manifest.append(
-                {
-                    "document_id": document_id,
-                    "tab_id": parsed_ref["tab_id"],
-                    "source_ref": parsed_ref["source_ref"],
-                    "error": str(error),
-                }
-            )
-            continue
-
-        try:
-            tab_exports = select_tab_exports(
-                document_payload, parsed_ref, args.all_tabs
-            )
-        except KeyError as error:
-            manifest.append(
-                {
-                    "document_id": document_id,
-                    "tab_id": parsed_ref["tab_id"],
-                    "source_ref": parsed_ref["source_ref"],
-                    "error": str(error),
-                }
-            )
-            continue
-
-        for tab_export in tab_exports:
-            base_name = output_base_name(
-                document_id,
-                tab_export["tab_id"],
-                tab_export["tab_title"],
-            )
-            metadata = {
-                "document_id": document_id,
-                "document_title": document_payload.get("title", ""),
-                "tab_id": tab_export["tab_id"],
-                "tab_title": tab_export["tab_title"],
-                "source_ref": parsed_ref["source_ref"],
-                "output_base_name": base_name,
-                "text_length": len(tab_export["text"] or ""),
-            }
-
-            if args.format in ("txt", "both"):
-                (output_dir / f"{base_name}.txt").write_text(
-                    tab_export["text"] or "",
-                    encoding="utf-8",
-                )
-            if args.format in ("json", "both"):
-                (output_dir / f"{base_name}.json").write_text(
-                    json.dumps(metadata, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8",
-                )
-
-            manifest.append(metadata)
+        )
 
     (output_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n",

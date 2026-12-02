@@ -76,26 +76,32 @@ repos:
         # shorter matches are mostly coincidences, such as shared argparse
         # arguments or keyword arguments passed through
         - --min-similarity-lines=6
+        # A TODO records work left to do, and is not a defect.
         - --disable=fixme
+        # pylint runs in pre-commit's own environment, which does not have the
+        # scripts' packages installed.
         - --disable=import-error
+        # f-strings read better, and the cost of formatting a skipped message
+        # does not matter here.
         - --disable=logging-fstring-interpolation
+        # Docstrings go where they explain something, not on every definition.
         - --disable=missing-class-docstring
         - --disable=missing-function-docstring
         - --disable=missing-module-docstring
+        # False positives on attributes made at runtime, such as Django model
+        # managers.
         - --disable=no-member
+        # Fires on classes that hold no methods by design, such as a Django
+        # Meta class.
         - --disable=too-few-public-methods
-        - --disable=too-many-instance-attributes
-        - --disable=too-many-arguments
-        - --disable=too-many-branches
-        - --disable=too-many-locals
-        # ruff is taking care of import order:
-        - --disable=wrong-import-order
-        # re-enable these args
-        - --disable=unused-argument
-        - --disable=protected-access
-        - --disable=invalid-name
-        - --disable=raise-missing-from
-        - --disable=too-many-positional-arguments
+        # ruff checks these too, and faster, so that each finding needs only
+        # one suppression comment.
+        - --disable=protected-access  # SLF001
+        - --disable=raise-missing-from  # B904
+        - --disable=too-many-arguments  # PLR0913
+        - --disable=too-many-branches  # PLR0912
+        - --disable=too-many-positional-arguments  # PLR0917
+        - --disable=wrong-import-order  # I001
 
 # leave mypy out for now
 #- repo: https://github.com/pre-commit/mirrors-mypy
