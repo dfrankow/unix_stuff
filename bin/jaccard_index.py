@@ -25,10 +25,10 @@ def main():
     parser.add_argument("--verbose", "-v", action="store_true", help="Verbose")
     args = parser.parse_args()
 
-    with open(args.file1) as the_file:
+    with open(args.file1, encoding="utf-8") as the_file:
         lines1 = set(the_file.readlines())
 
-    with open(args.file2) as the_file:
+    with open(args.file2, encoding="utf-8") as the_file:
         lines2 = set(the_file.readlines())
 
     intersection = lines1.intersection(lines2)
@@ -46,12 +46,10 @@ def main():
     if args.verbose:
         print()
         # Output like comm
-        lines1 = sorted(lines1)
-        lines2 = sorted(lines2)
         for line in (
-            sorted(list(intersection))
-            + sorted(list(set(lines1) - intersection))
-            + sorted(list(set(lines2) - intersection))
+            sorted(intersection)
+            + sorted(lines1 - intersection)
+            + sorted(lines2 - intersection)
         ):
             line1 = line.replace("\n", "")
             print(line1, "\t", end="")

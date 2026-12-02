@@ -11,7 +11,7 @@
 
 set -uo pipefail
 
-command="$(cat | jq -r '.tool_input.command // empty' 2>/dev/null)"
+command="$(cat | jq -r '.tool_input.command // empty' 2> /dev/null)"
 [ -z "$command" ] && exit 0
 
 git_cmd='git( -C [^ ]+)?'

@@ -10,29 +10,30 @@ Could use jq instead.  See https://github.com/jqlang/jq.
 
 import json
 import sys
-from collections import OrderedDict
 
 SEPARATOR = "\t"
 
-# Grab the set of fields
-fields = OrderedDict()
-infos = []
-for line in sys.stdin:
-    info = json.loads(line)
-    assert type(info) == dict, f"json.loads should make a dict, but it's a {type(info)}"
-    for field in info.keys():
-        fields[field] = 1
-    infos.append(info)
 
-# Print the header
-# fields = fields.keys().sort()
-print(SEPARATOR.join(fields.keys()))
+def main():
+    # Grab the fields, in the order first seen
+    fields = {}
+    infos = []
+    for line in sys.stdin:
+        info = json.loads(line)
+        assert isinstance(info, dict), (
+            f"json.loads should make a dict, but it's a {type(info)}"
+        )
+        fields.update(dict.fromkeys(info))
+        infos.append(info)
 
-# Print the lines with fields
-for info in infos:
-    vals = []
-    for field in fields.keys():
-        val = str(info[field])
-        assert SEPARATOR not in val, "value cannot contain separator"
-        vals.append(val)
-    print(SEPARATOR.join(vals))
+    print(SEPARATOR.join(fields))
+    for info in infos:
+        vals = [str(info[field]) for field in fields]
+        assert not any(SEPARATOR in val for val in vals), (
+            "value cannot contain separator"
+        )
+        print(SEPARATOR.join(vals))
+
+
+if __name__ == "__main__":
+    main()

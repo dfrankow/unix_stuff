@@ -4,13 +4,14 @@
 
 import sys
 
-import pandas
+import pandas as pd
 
 
 def main():
-    df = pandas.read_csv(sys.stdin)
-    for index, row in df.iterrows():
+    df = pd.read_csv(sys.stdin)
+    for _, row in df.iterrows():
         print(row.to_json())
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 """Parse a hive log to get the first and last time a stage was running.
 Print the first and last stage times.
@@ -6,81 +6,78 @@ Print the first and last stage times.
 
 import re
 import sys
-import datetime
+from collections import defaultdict
+from datetime import datetime
 
-begin_map = {}
-end_map = {}
-reduce_begin_map = {}
-num_mappers_map = {}
-num_reducers_map = {}
-stage_map = {}
-# job_map: map current stage => job.  could change for lots of jobs.
-job_map = {}
+DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
+MAPPERS_RE = re.compile(
+    r"Hadoop job information for (Stage-\d+): "
+    r"number of mappers: (\d+); number of reducers: (\d+)"
+)
+START_RE = re.compile(r"Starting Job = ([^,]+), Stage = (Stage-\d+)")
+PROGRESS_RE = re.compile(
+    r"(\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d),\d\d\d (Stage-\d+) "
+    r"map = \d+%,  reduce = (\d+)%"
+)
 
-# the order in which the stages were encountered
-for line in sys.stdin:
-    m = re.search(r'Hadoop job information for (Stage-\d+): number of mappers: (\d+); number of reducers: (\d+)', line)
-    if m:
-        stage, num_mappers, num_reducers = m.group(1), m.group(2), m.group(3)
-        job = job_map[stage]
-        num_mappers_map[job] = num_mappers
-        num_reducers_map[job] = num_reducers
 
-    m = re.search(r'Starting Job = ([^,]+), Stage = (Stage-\d+)', line)
-    if m:
-        job, stage = m.group(1), m.group(2)
-        job_map[stage] = job
-        stage_map[job] = stage
+def parse_log(lines):
+    """Return a dict of job name => that job's stage, counts and times."""
+    jobs = defaultdict(dict)
+    # The current job for each stage.  It could change with lots of jobs.
+    job_by_stage = {}
+    for line in lines:
+        match = MAPPERS_RE.search(line)
+        if match:
+            jobs[job_by_stage[match[1]]].update(mappers=match[2], reducers=match[3])
 
-    # m = re.search(r'Kill Command = /usr/local/hadoop/bin/hadoop job  -kill ([^ ]+)', line)
+        match = START_RE.search(line)
+        if match:
+            job_by_stage[match[2]] = match[1]
+            jobs[match[1]]["stage"] = match[2]
 
-    m = re.search(r'((\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d),\d\d\d (Stage-\d+) map = (\d+)%,  reduce = (\d+)%)', line)
-    if m:
-        dt, stage, map_percent, reduce_percent = (
-            m.group(2), m.group(3), m.group(4), m.group(5))
-        job = job_map[stage]
-        if job not in begin_map:
-            # print "stage '%s' dt '%s', line %s" % (stage, dt, line)
-            begin_map[job] = dt
-        if int(reduce_percent) > 0 and job not in reduce_begin_map:
-            # print "stage '%s' dt '%s' reduce %s, line %s" % (stage, dt, reduce_percent, line)
-            reduce_begin_map[job] = dt
-        end_map[job] = dt
+        match = PROGRESS_RE.search(line)
+        if match:
+            job = jobs[job_by_stage[match[2]]]
+            job.setdefault("begin", match[1])
+            if int(match[3]) > 0:
+                job.setdefault("reduce_begin", match[1])
+            job["end"] = match[1]
+    return jobs
 
-DATETIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 
-print '\t'.join(['stage', 'start', 'end',
-                 'time', 'reduce_time',
-                 'mappers', 'reducers',
-                 'job'])
+def hours_between(begin, end):
+    elapsed = datetime.strptime(end, DATETIME_FORMAT) - datetime.strptime(
+        begin, DATETIME_FORMAT
+    )
+    return f"{elapsed.total_seconds() / 60.0 / 60:.1f} hours"
 
-for job in sorted(begin_map.keys(), cmp=lambda x,y: cmp(begin_map[x], begin_map[y])):
-    stage = stage_map[job]
-    num_mappers = num_mappers_map[job]
-    num_reducers = num_reducers_map[job]
 
-    begin_dt = begin_map[job]
-    end_dt = end_map.get(job)
-    reduce_begin_dt = reduce_begin_map.get(job)
+def main():
+    jobs = parse_log(sys.stdin)
+    print("stage\tstart\tend\ttime\treduce_time\tmappers\treducers\tjob")
+    started = [(name, job) for name, job in jobs.items() if "begin" in job]
+    for name, job in sorted(started, key=lambda item: item[1]["begin"]):
+        reduce_hours = (
+            hours_between(job["reduce_begin"], job["end"])
+            if "reduce_begin" in job
+            else ""
+        )
+        print(
+            "\t".join(
+                [
+                    job["stage"],
+                    job["begin"],
+                    job["end"],
+                    hours_between(job["begin"], job["end"]),
+                    reduce_hours,
+                    job["mappers"],
+                    job["reducers"],
+                    name,
+                ]
+            )
+        )
 
-    begin_time = datetime.datetime.strptime(begin_dt, DATETIME_FORMAT)
-    end_time = datetime.datetime.strptime(end_dt, DATETIME_FORMAT)
-    reduce_begin_time = ''
-    if reduce_begin_dt:
-        reduce_begin_time = datetime.datetime.strptime(reduce_begin_dt, DATETIME_FORMAT)
-    tdiff = end_time - begin_time
-    reduce_diff = ''
-    reduce_diff_hours = ''
-    if reduce_begin_time:
-        reduce_diff = end_time - reduce_begin_time
-        reduce_diff_hours = "%.1f hours" % (
-            reduce_diff.total_seconds() / 60.0 / 60)
 
-    print '\t'.join([stage, begin_dt, end_dt,
-                     "%.1f hours" % (tdiff.total_seconds() / 60.0 / 60),
-                     # 'reduce began', reduce_begin_dt,
-                     reduce_diff_hours,
-                     num_mappers,
-                     num_reducers,
-                     job
-    ])
+if __name__ == "__main__":
+    main()

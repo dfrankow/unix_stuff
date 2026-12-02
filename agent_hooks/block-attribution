@@ -9,7 +9,7 @@
 
 set -uo pipefail
 
-command="$(cat | jq -r '.tool_input.command // empty' 2>/dev/null)"
+command="$(cat | jq -r '.tool_input.command // empty' 2> /dev/null)"
 [ -z "$command" ] && exit 0
 
 printf '%s' "$command" | grep -qE '(git( -C [^ ]+)? commit|gh (pr|api)[^|;&]*(create|edit|comments|replies))' || exit 0
@@ -40,6 +40,6 @@ while IFS= read -r file; do
     file="${file#\'}"
     file="${file/#\~/$HOME}"
     [ -f "$file" ] && grep -qiE "$pattern" "$file" && deny "$reason (found in $file)"
-done <<<"$files"
+done <<< "$files"
 
 exit 0

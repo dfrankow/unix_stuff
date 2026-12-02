@@ -5,7 +5,8 @@
 >>> import re
 >>> _substitute("hello @NAME@", {"NAME": re.compile(r"@NAME@")}, {"NAME": "world"})
 'hello world'
->>> _substitute("hi @A@ and @B@", {"A": re.compile(r"@A@"), "B": re.compile(r"@B@")}, {"A": "foo", "B": "bar"})
+>>> patterns = {"A": re.compile(r"@A@"), "B": re.compile(r"@B@")}
+>>> _substitute("hi @A@ and @B@", patterns, {"A": "foo", "B": "bar"})
 'hi foo and bar'
 """
 
@@ -35,18 +36,18 @@ def main():
     )
     args = parser.parse_args()
 
-    with open(args.config) as config_file:
+    with open(args.config, encoding="utf-8") as config_file:
         config = yaml.safe_load(config_file)
 
-    patterns = {var: re.compile("@%s@" % var) for var in config}
+    patterns = {var: re.compile(f"@{var}@") for var in config}
 
     for line in sys.stdin:
-        line = _substitute(line, patterns, config)
-        m = re.search("@[^@]+@", line)
-        if m:
-            print(f"Unsubstituted pattern: {m.group(0)}", file=sys.stderr)
+        substituted = _substitute(line, patterns, config)
+        match = re.search("@[^@]+@", substituted)
+        if match:
+            print(f"Unsubstituted pattern: {match.group(0)}", file=sys.stderr)
             sys.exit(1)
-        sys.stdout.write(line)
+        sys.stdout.write(substituted)
 
 
 if __name__ == "__main__":

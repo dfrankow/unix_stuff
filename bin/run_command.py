@@ -1,70 +1,65 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 """run a command on a periodic basis and time it"""
 
 import argparse
-import datetime
 import shlex
 import subprocess
 import sys
 import time
-import traceback
-
-
-def stack_string():
-    stack_str = ''
-    sep = '=' * 50 + '\n'
-    for frame in sys._current_frames().values():
-        stack_str += ''.join(traceback.format_stack(frame))
-        stack_str += sep
-    return stack_str
+from datetime import datetime
 
 
 def run_the_command(cmd):
     before_command_time = time.time()
-    try:
-        cmd_array = shlex.split(cmd)
-        # print cmd_array
-        ret = subprocess.check_call(cmd_array)
-        if ret == 0:
-            status = "ok"
-        else:
-            status = "return code %d" % ret
-    except Exception, msg:
-        print >>sys.stderr, stack_string()
-        status = "exception %s" % msg
+    ret = subprocess.call(shlex.split(cmd))
+    status = "ok" if ret == 0 else f"return code {ret}"
 
     curtime = time.time()
-    curtimestamp = datetime.datetime.fromtimestamp(curtime).strftime('%c')
+    curtimestamp = datetime.fromtimestamp(curtime).strftime("%c")
     runtime = curtime - before_command_time
 
-    print >>sys.stderr, '\t'.join(map(str, [
-            "STATUS:", curtime, curtimestamp, runtime, cmd, status]))
+    print(
+        "\t".join(map(str, ["STATUS:", curtime, curtimestamp, runtime, cmd, status])),
+        file=sys.stderr,
+    )
+
+
+def parse_every(text):
+    """Return a period such as '20m' or '1s' in seconds.
+
+    >>> parse_every("20m")
+    1200
+    >>> parse_every("1s")
+    1
+    """
+    if text.endswith("m"):
+        return int(text[:-1]) * 60
+    if text.endswith("s"):
+        return int(text[:-1])
+    raise argparse.ArgumentTypeError(
+        "must be a number of minutes, e.g. '20m', or number of seconds, e.g., '1s'"
+    )
+
 
 def main():
-    parser = argparse.ArgumentParser(
-        description='Run a command on a periodic basis')
-    parser.add_argument('command')
-    parser.add_argument('--every', dest='every')
+    parser = argparse.ArgumentParser(description="Run a command on a periodic basis")
+    parser.add_argument("command")
+    parser.add_argument("--every", dest="every_seconds", type=parse_every)
     args = parser.parse_args()
 
-    if not args.every:
+    if not args.every_seconds:
         run_the_command(args.command)
     else:
-        if args.every.endswith('m'):
-            every_seconds = int(args.every[:-1])*60
-        elif args.every.endswith('s'):
-            every_seconds = int(args.every[:-1])
-        else:
-            print "every must be a number of minutes, e.g. '20m', or number of seconds, e.g., '1s'"
-            sys.exit(1)
-
+        every_seconds = args.every_seconds
         last_time = time.time()
         while True:
             run_the_command(args.command)
             while (time.time() - last_time) < every_seconds:
                 # sleep until we're back on the every_seconds schedule
-                time.sleep((last_time+every_seconds)-time.time())
+                time.sleep((last_time + every_seconds) - time.time())
             last_time += every_seconds
 
-main()
+
+if __name__ == "__main__":
+    main()

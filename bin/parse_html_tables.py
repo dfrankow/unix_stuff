@@ -17,7 +17,10 @@ Requires beautifulsoup4==4.9.1.
 import argparse
 import logging
 import sys
+
 from bs4 import BeautifulSoup
+
+logger = logging.getLogger(__name__)
 
 
 def parse_text(txt, leave_html):
@@ -62,18 +65,16 @@ def _parse_html_table(table, backup_id, leave_html):
     for row in table.find_all("tr"):
         # Determine the number of rows in the table
         td_tags = row.find_all("td")
-        if len(td_tags) > 0:
-            if n_columns == 0:
-                # Set the number of columns for our table
-                # TODO(dan): Handle colspan > 1
-                n_columns = len(td_tags)
+        if len(td_tags) > 0 and n_columns == 0:
+            # Set the number of columns for our table
+            # TODO(dan): Handle colspan > 1
+            n_columns = len(td_tags)
 
         # Handle column names if we find them
         th_tags = row.find_all("th")
         if len(th_tags) > 0 and len(column_names) == 0:
             assert len(column_names) == 0, "found more column names"
-            for th in th_tags:
-                column_names.append(_get_text(th, leave_html))
+            column_names.extend(_get_text(th, leave_html) for th in th_tags)
 
     # TODO(dan): Handle colspan > 1
     # Safeguard on Column Titles
@@ -82,8 +83,8 @@ def _parse_html_table(table, backup_id, leave_html):
 
     # TODO(dan): Handle table without id attribute
     filename = f"{table_id}.tsv"
-    logging.info(f"Write {filename}..")
-    with open(filename, "w") as the_tsv:
+    logger.info("Write %s..", filename)
+    with open(filename, "w", encoding="utf-8") as the_tsv:
         if not column_names:
             # there were no column names, so print a fake header col1, col2, ..
             print("\t".join([f"col{col}" for col in range(n_columns)]), file=the_tsv)
@@ -113,4 +114,5 @@ def main():
     parse_text(sys.stdin.read(), args.leave_html)
 
 
-main()
+if __name__ == "__main__":
+    main()
