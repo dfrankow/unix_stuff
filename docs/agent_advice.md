@@ -296,6 +296,11 @@ exceptions if I want to preserve history of a long branch.
   shows only its own source, not the resulting diff, so a replacement that
   matches too much or too little lands unreviewed
 - **Before destructive operations, consider safer alternatives**
+- **Delete your own leftovers without asking** - files your commands dropped
+  this session that nobody asked for, such as coverage data, caches or build
+  output, so that they don't pile up in the tree. Ask before deleting anything
+  you wrote for me to read or use, even if you could write it again. Keep each
+  rm in its own call, so that the delete shows.
 - **Never let a secret reach your output** - Treat any output that can hold one
   as secret: credential files, `aptible db:tunnel` and `db:url` output, process
   listings (`ps`, `pgrep -l`) that show a DB URL. Show only lines you have
