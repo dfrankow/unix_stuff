@@ -27,7 +27,7 @@ patterns=(
 )
 
 for pattern in "${patterns[@]}"; do
-    if grep -qE -- "$pattern" <<<"$command"; then
+    if grep -qE -- "$pattern" <<< "$command"; then
         jq -n '{
             hookSpecificOutput: {
                 hookEventName: "PreToolUse",

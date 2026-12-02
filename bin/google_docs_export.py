@@ -46,7 +46,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlparse
 
 DOCS_READONLY_SCOPE = "https://www.googleapis.com/auth/documents.readonly"
@@ -56,7 +56,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
 
-def import_google_clients() -> dict[str, object]:
+def import_google_clients() -> dict[str, Any]:
     try:
         request_module = importlib.import_module("google.auth.transport.requests")
         service_account_module = importlib.import_module(
@@ -133,8 +133,8 @@ def parse_args() -> argparse.Namespace:
 def credentials_from_file(
     credentials_path: Path,
     token_path: Path | None,
-    google_clients: dict[str, object],
-) -> object:
+    google_clients: dict[str, Any],
+) -> Any:
     payload = json.loads(credentials_path.read_text())
     service_account = google_clients["service_account"]
     credentials_cls = google_clients["Credentials"]
@@ -361,6 +361,7 @@ def main() -> int:
     manifest = []
     for parsed_ref in parsed_refs:
         document_id = parsed_ref["document_id"]
+        assert document_id is not None
         try:
             document_payload = (
                 docs_service.documents()

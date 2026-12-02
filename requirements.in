@@ -1,0 +1,9 @@
+beautifulsoup4
+json5
+lxml
+lxml-html-clean
+lxml-stubs
+pandas
+pyyaml
+scikit-learn
+tqdm

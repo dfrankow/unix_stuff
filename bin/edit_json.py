@@ -43,14 +43,14 @@ def main():
         print("[")
     first = True
     data_not_none = False
-    for data in input_data:
+    for record in input_data:
         # transform data
-        data_dict = {"data": data}
-        exec(args.code, data_dict)
-        data = data_dict["data"]
+        data_dict = {"data": record}
+        # Running the user's code on each record is the point of this script.
+        exec(args.code, data_dict)  # pylint: disable=exec-used
 
         # print data (possibly with a leading comma for --array mode)
-        data_not_none = data is not None
+        data_not_none = data_dict["data"] is not None
         if args.array and data_not_none:
             if not first:
                 print(",")

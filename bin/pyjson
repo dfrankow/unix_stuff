@@ -2,8 +2,8 @@
 import argparse
 import json
 import sys
-from itertools import chain
 from collections import defaultdict
+from itertools import chain
 
 
 # Utility functions
@@ -54,46 +54,41 @@ def main():
     )
     args = parser.parse_args()
 
-    try:
-        # Read data
-        if args.file:
-            with open(args.file, "r") as f:
-                lines = f.readlines()
-        else:
-            lines = sys.stdin.read().splitlines()
+    # Read data
+    if args.file:
+        with open(args.file, encoding="utf-8") as the_file:
+            lines = the_file.readlines()
+    else:
+        lines = sys.stdin.read().splitlines()
 
-        # Detect JSON or NDJSON
-        is_ndjson = detect_ndjson(lines)
-        data = (
-            [json.loads(line) for line in lines]
-            if is_ndjson
-            else json.loads("".join(lines))
-        )
+    # Detect JSON or NDJSON
+    is_ndjson = detect_ndjson(lines)
+    data = (
+        [json.loads(line) for line in lines]
+        if is_ndjson
+        else json.loads("".join(lines))
+    )
 
-        # Execute expression
-        result = eval(
-            args.expression,
-            {
-                "x": data,
-                "__builtins__": {},
-                "fmap": fmap,
-                "filtermap": filtermap,
-                "group_by": group_by,
-                "del_keys": del_keys,
-                "flatten": flatten,
-            },
-        )
+    # Evaluating the user's expression is the point of this script.
+    result = eval(  # pylint: disable=eval-used
+        args.expression,
+        {
+            "x": data,
+            "__builtins__": {},
+            "fmap": fmap,
+            "filtermap": filtermap,
+            "group_by": group_by,
+            "del_keys": del_keys,
+            "flatten": flatten,
+        },
+    )
 
-        # Output results
-        if isinstance(result, list) and all(isinstance(item, dict) for item in result):
-            for item in result:
-                print(json.dumps(item))
-        else:
-            print(json.dumps(result, indent=2))
-
-    except Exception as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
+    # Output results
+    if isinstance(result, list) and all(isinstance(item, dict) for item in result):
+        for item in result:
+            print(json.dumps(item))
+    else:
+        print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

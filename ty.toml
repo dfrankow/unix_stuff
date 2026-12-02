@@ -1,0 +1,3 @@
+[environment]
+# Scripts in bin/ import each other as top-level modules.
+extra-paths = ["bin"]

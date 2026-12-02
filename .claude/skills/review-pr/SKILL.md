@@ -121,8 +121,8 @@ Blocking.
 - Say plainly which points are blocking and which are not. Do not inflate a nit
   into a blocker; do not soften a real defect into a question.
 - Anchor each point to `file:line`.
-- Don't claim more than you checked. A point resting on something you could
-  not confirm says so in that point.
+- Don't claim more than you checked. A point resting on something you could not
+  confirm says so in that point.
 - Note what is genuinely good, briefly, where it is worth noting — not as
   padding.
 - If you found nothing blocking, say so in a line rather than manufacturing

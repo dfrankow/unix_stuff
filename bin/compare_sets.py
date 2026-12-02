@@ -11,7 +11,6 @@ It doesn't deal with some punctuation, especially quotes and commas.
 """
 
 import argparse
-
 import re
 
 
@@ -45,14 +44,8 @@ def _match_python_set(line):
         the_str = line[(leftb + 1) : rightb]
         entries = the_str.split(", ")
         # drop quotes from the sides because we're comparing with java
-        result = []
-        for entry in entries:
-            if entry[0] == "'" or entry[0] == '"':
-                entry = entry[1:]
-            if entry[-1] == "'" or entry[-1] == '"':
-                entry = entry[:-1]
-            result.append(entry)
-        entries = result
+        entries = [entry.removeprefix("'").removeprefix('"') for entry in entries]
+        entries = [entry.removesuffix("'").removesuffix('"') for entry in entries]
 
     return set(entries)
 
@@ -82,9 +75,9 @@ def main():
     parser.add_argument("file2", help="File 2")
     args = parser.parse_args()
 
-    with open(args.file1) as file1:
+    with open(args.file1, encoding="utf-8") as file1:
         the_set1 = _match_largest_set(file1)
-    with open(args.file2) as file2:
+    with open(args.file2, encoding="utf-8") as file2:
         the_set2 = _match_largest_set(file2)
 
     print(f"{len(the_set1)} entries in set1")

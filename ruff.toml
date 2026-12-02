@@ -1,0 +1,16 @@
+target-version = "py314"
+line-length = 88
+
+[lint]
+# Listed explicitly so that a ruff upgrade does not change which rules apply.
+select = [
+  "E4", "E7", "E9", "W505", "F", "B", "BLE", "C4", "EXE", "I", "ICN", "ISC",
+  "PERF", "PIE", "PL", "PYI", "RSE", "RUF", "SIM", "SLF", "SLOT", "TID", "UP",
+  "Q", "TC", "T10", "YTT",
+]
+ignore = ["ISC001", "PLR2004", "RUF005"]
+# Scripts read and write en dashes on purpose, such as time ranges like 1–3.
+allowed-confusables = ["–"]
+
+[lint.pycodestyle]
+max-doc-length = 88

@@ -12,17 +12,17 @@ from subprocess import check_output
 def main(images):
     image_ids = set(images)
     all_images = docker_images("--all", "--quiet")
-    all_links = parse_links(docker_links(all_images))
+    all_links = list(parse_links(docker_links(all_images)))
     descendants = desc(image_ids, all_links)
-    pred = lambda s: lambda line: s[:12] in line
-    match = list(map(pred, descendants))
-    return filter(lambda i: any(s(i) for s in match), docker_images())
+    prefixes = [descendant[:12] for descendant in descendants]
+    return [
+        line for line in docker_images() if any(prefix in line for prefix in prefixes)
+    ]
 
 
 def parse_links(lines):
-    parseid = lambda s: s.replace("sha256:", "")
     for line in reversed(list(lines)):
-        yield list(map(parseid, line.split()))
+        yield [image_id.replace("sha256:", "") for image_id in line.split()]
 
 
 def desc(image_ids, links):
@@ -30,8 +30,7 @@ def desc(image_ids, links):
         link, *tail = links
         if len(link) > 1:
             image_id, parent_id = link
-            checkid = lambda i: parent_id.startswith(i)
-            if any(map(checkid, image_ids)):
+            if any(parent_id.startswith(known_id) for known_id in image_ids):
                 return desc(image_ids | {image_id}, tail)
         return desc(image_ids, tail)
     return image_ids
@@ -43,7 +42,7 @@ def docker_links(images):
 
 
 def docker_images(*args):
-    return run(("docker", "images") + args)
+    return run(["docker", "images", *args])
 
 
 def run(cmd):

@@ -60,7 +60,7 @@ def _match_largest_dict(fileh):
 
 def main():
     for key, val in _match_largest_dict(sys.stdin).items():
-        print("\t".join([key, val]))
+        print(f"{key}\t{val}")
 
 
 if __name__ == "__main__":
