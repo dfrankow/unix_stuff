@@ -1,16 +1,53 @@
+# See https://docs.astral.sh/ruff/configuration/
 target-version = "py314"
+# ruff's default, and what ruff format wraps code at
 line-length = 88
 
 [lint]
 # Listed explicitly so that a ruff upgrade does not change which rules apply.
 select = [
-  "E4", "E7", "E9", "W505", "F", "B", "BLE", "C4", "EXE", "I", "ICN", "ISC",
-  "PERF", "PIE", "PL", "PYI", "RSE", "RUF", "SIM", "SLF", "SLOT", "TID", "UP",
-  "Q", "TC", "T10", "YTT",
+  # ruff's long-standing defaults
+  "E4",   # pycodestyle import errors
+  "E7",   # pycodestyle statement errors
+  "E9",   # pycodestyle runtime errors
+  "F",    # pyflakes
+
+  "W505", # long comments and docstrings, see max-doc-length below
+  "B",    # flake8-bugbear
+  "BLE",  # flake8-blind-except
+  "C4",   # flake8-comprehensions
+  "EXE",  # flake8-executable: shebangs match the executable bit
+  "I",    # isort
+  "ICN",  # flake8-import-conventions, such as pandas as pd
+  "ISC",  # flake8-implicit-str-concat
+  "PERF", # perflint
+  "PIE",  # flake8-pie
+  "PL",   # pylint, the parts ruff re-implements
+  "PYI",  # flake8-pyi
+  "RSE",  # flake8-raise
+  "RUF",  # ruff's own rules
+  "SIM",  # flake8-simplify
+  "SLF",  # flake8-self: no private member access from outside
+  "SLOT", # flake8-slots
+  "TID",  # flake8-tidy-imports
+  "UP",   # pyupgrade
+  "Q",    # flake8-quotes
+  "TC",   # flake8-type-checking
+  "T10",  # flake8-debugger
+  "YTT",  # flake8-2020: sys.version misuse
 ]
-ignore = ["ISC001", "PLR2004", "RUF005"]
+ignore = [
+  # Conflicts with ruff format, which can join strings onto one line.
+  "ISC001",
+  # Magic-value comparisons, such as len(sys.argv) == 3, read fine in small
+  # scripts, and naming each constant adds lines without adding meaning.
+  "PLR2004",
+  # [*a, b] reads worse than a + [b], and the speedup does not matter here.
+  "RUF005",
+]
 # Scripts read and write en dashes on purpose, such as time ranges like 1–3.
 allowed-confusables = ["–"]
 
 [lint.pycodestyle]
+# Same as line-length, so comments and docstrings wrap where code does.
 max-doc-length = 88
