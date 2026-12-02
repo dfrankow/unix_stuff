@@ -285,6 +285,12 @@ exceptions if I want to preserve history of a long branch.
 
 ## Shell and Environment
 
+- **I HATE UIs: find a way that doesn't need me to click** - a web UI hides what
+  I need behind menus I have to hunt through. Before handing me UI steps, look
+  for a command-line route and run it yourself: the tool's CLI (read its --help,
+  including subcommands like `mcp` or `query`), its REST API, an MCP server, or
+  the database directly. When a UI really is the only way, give me the URL of
+  the exact page, not a click path
 - **Change files with the Edit/Write tools, never through the shell** (sed,
   heredocs, inline python), whatever the current mode says - a scripted edit
   shows only its own source, not the resulting diff, so a replacement that
