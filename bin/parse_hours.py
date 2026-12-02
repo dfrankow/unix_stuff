@@ -39,11 +39,12 @@ Keep this script self-contained: standard library only, no imports from the
 rest of unix_stuff. It gets run on machines where this repo isn't on the path.
 """
 
+import argparse
 import re
-from collections import namedtuple
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
-
+from typing import NamedTuple
 
 TIME_RANGE_PATTERN = re.compile(r"(\d{1,2}):?(\d{0,2})\s*[-–]\s*(\d{1,2}):?(\d{0,2})")
 DATE_PATTERN = re.compile(
@@ -65,9 +66,14 @@ BARE_HOURS_PATTERN = re.compile(r"^Hours:\s*$", re.IGNORECASE)
 STATED_TOTAL_PATTERN = re.compile(r"Hours:\s+(\d+\.?\d*)\s*$", re.IGNORECASE)
 SUMMED_TOTAL_PATTERN = re.compile(r"=\s*(\d+\.?\d*)\s*$")
 MAX_DAILY_HOURS = 15
+
+
 # Something wrong with the journal. `date` is None when the date line itself
 # could not be parsed; `line_num` is 1-based, for printing.
-Problem = namedtuple("Problem", "date line_num message")
+class Problem(NamedTuple):
+    date: datetime | None
+    line_num: int
+    message: str
 
 
 def parse_date_str(date_str):
@@ -99,9 +105,10 @@ def invoiced_cutoff(lines):
 
     >>> invoiced_cutoff(['Invoiced through: August 15, 2026'])
     datetime.datetime(2026, 8, 16, 0, 0)
-    >>> invoiced_cutoff(['Invoiced through: 2026-08-15', 'Invoiced through: 2026-09-30'])
+    >>> aug, sep = 'Invoiced through: 2026-08-15', 'Invoiced through: 2026-09-30'
+    >>> invoiced_cutoff([aug, sep])
     datetime.datetime(2026, 10, 1, 0, 0)
-    >>> invoiced_cutoff(['Invoiced through: 2026-09-30', 'Invoiced through: 2026-08-15'])
+    >>> invoiced_cutoff([sep, aug])
     datetime.datetime(2026, 10, 1, 0, 0)
     >>> invoiced_cutoff(['April 30, 2026', 'Hours: 1.0'])
     >>> invoiced_cutoff(['Invoiced through: whenever'])
@@ -199,8 +206,7 @@ def parse_time_range(time_str):
     # Round to one decimal or quarter hours
     if abs(duration - round(duration * 4) / 4) < 0.01:  # Close to quarter hour
         return round(duration * 4) / 4
-    else:
-        return round(duration, 1)
+    return round(duration, 1)
 
 
 def classify_range_line(line):
@@ -321,8 +327,7 @@ def format_hours_line(hours_list):
 
     if len(parts) == 1:
         return f"Hours: {parts[0]}"
-    else:
-        return f"Hours: {' + '.join(parts)} = {round(total, 1)}"
+    return f"Hours: {' + '.join(parts)} = {round(total, 1)}"
 
 
 def parse_journal(journal_path):
@@ -333,7 +338,7 @@ def parse_journal(journal_path):
     making up that total, whether the Hours: line needs filling in, and any
     (line_num, text) lines that look like time ranges but could not be parsed.
     """
-    with open(journal_path, "r") as file:
+    with open(journal_path, encoding="utf-8") as file:
         lines = file.readlines()
 
     results = []
@@ -397,13 +402,13 @@ def update_journal(output_path, pending, lines):
     for result in pending:
         updated[result["hours_idx"]] = format_hours_line(result["hours_list"]) + "\n"
 
-    with open(output_path, "w") as file:
+    with open(output_path, "w", encoding="utf-8") as file:
         file.writelines(updated)
 
 
 def create_tsv(results, output_path):
     """Create TSV file with date, day of week, and hours."""
-    with open(output_path, "w") as file:
+    with open(output_path, "w", encoding="utf-8") as file:
         file.write("Date\tDay of Week\tTotal Hours\n")
 
         for result in results:
@@ -494,12 +499,12 @@ def resolve_cutoff(args, lines, parser):
         cutoff = parse_date_str(args.since)
         if cutoff is None:
             parser.error(f"could not parse --since date: {args.since!r}")
-        return cutoff
-
-    try:
-        return invoiced_cutoff(lines)
-    except ValueError as err:
-        parser.error(str(err))
+    else:
+        try:
+            cutoff = invoiced_cutoff(lines)
+        except ValueError as err:
+            parser.error(str(err))
+    return cutoff
 
 
 def report_problems(problems, cutoff):
@@ -538,9 +543,6 @@ def report_problems(problems, cutoff):
 
 
 def main():
-    import argparse
-    import sys
-
     parser = argparse.ArgumentParser(
         description="Parse journal hours and generate TSV with daily totals."
     )

@@ -24,9 +24,9 @@ def main():
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
 
-    with open(args.file1) as file1:
+    with open(args.file1, encoding="utf-8") as file1:
         the_dict1 = _match_largest_dict(file1)
-    with open(args.file2) as file2:
+    with open(args.file2, encoding="utf-8") as file2:
         the_dict2 = _match_largest_dict(file2)
 
     print(f"{len(the_dict1)} entries in dict1")
@@ -57,9 +57,8 @@ def main():
                 the_same = "close"
             else:
                 the_same = "diff"
-        else:
-            if the_dict1[key] == the_dict2[key]:
-                the_same = "same"
+        elif the_dict1[key] == the_dict2[key]:
+            the_same = "same"
 
         same_dict[the_same] += 1
         output[the_same] += (

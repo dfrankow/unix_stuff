@@ -17,18 +17,18 @@
 # "startup|resume|fork".
 
 input=$(cat)
-cwd=$(jq -r '.cwd' <<<"$input")
-title=$(jq -r '.session_title // ""' <<<"$input")
+cwd=$(jq -r '.cwd' <<< "$input")
+title=$(jq -r '.session_title // ""' <<< "$input")
 
-branch=$(git -C "$cwd" branch --show-current 2>/dev/null)
+branch=$(git -C "$cwd" branch --show-current 2> /dev/null)
 [[ -z $branch ]] && exit 0
 [[ $title =~ -pr[0-9]+- ]] && exit 0
 
 # direnv supplies GH_TOKEN in repos whose keychain auth fails in subprocesses.
-if command -v direnv >/dev/null; then
-    pr=$(cd "$cwd" && direnv exec "$cwd" gh pr view --json number -q .number 2>/dev/null)
+if command -v direnv > /dev/null; then
+    pr=$(cd "$cwd" && direnv exec "$cwd" gh pr view --json number -q .number 2> /dev/null)
 else
-    pr=$(cd "$cwd" && gh pr view --json number -q .number 2>/dev/null)
+    pr=$(cd "$cwd" && gh pr view --json number -q .number 2> /dev/null)
 fi
 
 ticket_pattern=$(git -C "$cwd" config --get session-title.ticket-pattern)
@@ -38,12 +38,12 @@ ticket=""
 slug=$branch
 shopt -s nocasematch
 if [[ $branch =~ $ticket_pattern ]]; then
-    ticket=$(tr -d -- '-_' <<<"${BASH_REMATCH[0]}" | tr '[:upper:]' '[:lower:]')
+    ticket=$(tr -d -- '-_' <<< "${BASH_REMATCH[0]}" | tr '[:upper:]' '[:lower:]')
     slug=${branch/"${BASH_REMATCH[0]}"/}
 fi
 shopt -u nocasematch
 
-slug=$(sed -E 's/[^A-Za-z0-9]+/-/g; s/^-+|-+$//g' <<<"$slug" | tr '[:upper:]' '[:lower:]')
+slug=$(sed -E 's/[^A-Za-z0-9]+/-/g; s/^-+|-+$//g' <<< "$slug" | tr '[:upper:]' '[:lower:]')
 date=$(date +%m%d)
 
 new_title=""

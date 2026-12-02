@@ -31,11 +31,11 @@ Run each that applies. Leave the declared constraints as they are.
    under the wrong Python. Stop and report it.
 4. **Commit and push.** Commit with the commands run, joined by `&&`, as the
    message, such as `pip-compile --upgrade && pre-commit autoupdate`, letting
-   the hooks run. If they rewrite files, the commit stops. Review the
-   rewrites, stage them, and commit again. Once the commit succeeds,
+   the hooks run. If they rewrite files, the commit stops. Review the rewrites,
+   stage them, and commit again. Once the commit succeeds,
    `git push -u origin HEAD`.
-5. **PR.** `gh pr create` against the default branch. Title as the commit.
-   The body lists the notable upgrades, major versions first, and any
-   Dependabot PRs it supersedes (`gh pr list --author app/dependabot`).
-6. **Checks.** Wait for CI in the background (`gh pr checks <pr> --watch`). If
-   a check fails, show the failure and stop.
+5. **PR.** `gh pr create` against the default branch. Title as the commit. The
+   body lists the notable upgrades, major versions first, and any Dependabot PRs
+   it supersedes (`gh pr list --author app/dependabot`).
+6. **Checks.** Wait for CI in the background (`gh pr checks <pr> --watch`). If a
+   check fails, show the failure and stop.

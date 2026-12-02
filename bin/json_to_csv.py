@@ -1,34 +1,31 @@
 #!/usr/bin/env python3
 
-"""Read json and make a tsv from it.
+"""Read json and make a csv from it.
 
 Takes the union of all columns encountered.
 Reads it all into memory first.
 """
 
-from collections import OrderedDict
 import csv
 import json
 import sys
 
-# SEPARATOR = '\t'
-SEPARATOR = ","
 
-# Grab the set of fields
-fields = OrderedDict()
-infos = []
-for line in sys.stdin:
-    info = json.loads(line)
-    assert isinstance(info, dict), "json.loads should make a dict"
-    for field in info.keys():
-        fields[field] = 1
-    infos.append(info)
+def main():
+    # Grab the fields, in the order first seen
+    fields = {}
+    infos = []
+    for line in sys.stdin:
+        info = json.loads(line)
+        assert isinstance(info, dict), "json.loads should make a dict"
+        fields.update(dict.fromkeys(info))
+        infos.append(info)
 
-# Print the header
-print(SEPARATOR.join(fields.keys()))
+    writer = csv.writer(sys.stdout)
+    writer.writerow(fields)
+    for info in infos:
+        writer.writerow([info[field] for field in fields])
 
-# Print the lines with fields
-writer = csv.writer(sys.stdout, delimiter=",", quotechar='"', quoting=csv.QUOTE_MINIMAL)
 
-for info in infos:
-    writer.writerow([info[field] for field in fields.keys()])
+if __name__ == "__main__":
+    main()

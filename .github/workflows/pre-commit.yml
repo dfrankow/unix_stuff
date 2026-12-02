@@ -1,0 +1,26 @@
+name: pre-commit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.14'
+        cache: pip
+        cache-dependency-path: requirements.txt
+    # The ty and doctest hooks run against .venv, so it has to exist first.
+    - name: Install dependencies
+      run: |
+        python -m venv .venv
+        .venv/bin/pip install -r requirements.txt
+    - uses: pre-commit/action@v3.0.1
+      env:
+        # it's okay for github to commit to main
+        SKIP: no-commit-to-branch

@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 
+"""Print the HTML on stdin with every attribute removed."""
+
 import sys
 
-import lxml.html.clean as clean
 from lxml import etree, html
+from lxml_html_clean import Cleaner
 
-document_root = html.fromstring(sys.stdin.read())
 
-cleaner = clean.Cleaner(safe_attrs_only=True, safe_attrs=frozenset())
-cleansed = cleaner.clean_html(document_root)
+def main():
+    document_root = html.fromstring(sys.stdin.read())
+    cleaner = Cleaner(safe_attrs_only=True, safe_attrs=frozenset())
+    cleansed = cleaner.clean_html(document_root)
+    print(etree.tostring(cleansed, encoding="unicode", pretty_print=False))
 
-pretty_print = False
-print(etree.tostring(cleansed, encoding="unicode", pretty_print=pretty_print))
+
+if __name__ == "__main__":
+    main()
