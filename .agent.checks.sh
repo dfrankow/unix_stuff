@@ -239,6 +239,12 @@ gh() {
 }
 
 git() {
+    # Claude Code's shell exports git without its helpers, so git reloads them
+    # here and keeps working in the scripts git runs, such as hooks.
+    if ! type agent_reject_attribution > /dev/null 2>&1; then
+        # shellcheck source=/dev/null
+        source ~/.agent.checks.sh
+    fi
     agent_reject_attribution "$@" || return 1
     if [ "$1" = "commit" ]; then
         agent_reject_filler_words "$@" || return 1
