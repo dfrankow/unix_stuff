@@ -93,6 +93,13 @@ rule below names one of them; they overlap on purpose.
   one attached to an issue tracker card; attach the underlying data files if
   reviewers need them. The rule is directional: an uncommitted doc may point at
   a committed one, never the reverse
+- **Leave what you'll likely repeat where the next session finds it** - when you
+  work out how something is done that will come up again (moving files between
+  machines, a tool's invocation, where a thing lives), put it in a checked-in
+  script if it's a step, or a line in the doc for that area if it's a fact, in
+  the same change. A one-off needs neither. Before saying you don't know how
+  something was done, search git, the docs, the issues and past Claude sessions
+  (the project's transcripts under ~/.claude/projects/)
 
 ### Phrasing
 
