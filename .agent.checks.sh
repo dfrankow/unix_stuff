@@ -32,12 +32,15 @@ agent_branch_start_point() {
     local subcommand="$1"
     shift
     local making_branch=false
+    local other_mode=false
     local positional=0
     local start_point=""
 
     for arg in "$@"; do
         case "$arg" in
             -b|-B|-c|-C) making_branch=true ;;
+            -d|-D|--delete|-m|-M|--move|-l|--list|-u|--set-upstream-to*|--unset-upstream|--edit-description)
+                other_mode=true ;;
             -*) ;;
             *)
                 positional=$((positional + 1))
@@ -46,7 +49,9 @@ agent_branch_start_point() {
         esac
     done
 
-    [ "$subcommand" = "branch" ] && [ "$positional" -ge 2 ] && making_branch=true
+    # 'git branch -D a b' or 'git branch -m old new' also has two positionals,
+    # so the flags that make 'git branch' delete, rename or list come first.
+    [ "$subcommand" = "branch" ] && [ "$positional" -ge 2 ] && [ "$other_mode" = "false" ] && making_branch=true
     [ "$making_branch" = "true" ] || return 1
 
     echo "$start_point"
