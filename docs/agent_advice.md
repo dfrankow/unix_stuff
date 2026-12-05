@@ -237,6 +237,9 @@ exceptions if I want to preserve history of a long branch.
 
 ### Pull Requests
 
+- **Ask before opening a pull request while I'm still shaping the work** - a
+  follow-up request in the same conversation belongs on the same branch, so that
+  one piece of work is one pull request and one CI run
 - **Start the description with the squash-merge message** - a title-sized
   summary and a few short bullets covering the whole PR, so that it can be
   pasted as the squash commit body. The description is the only copy: no
