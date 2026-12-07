@@ -11,6 +11,9 @@
     # upstream is not deleted as if it were a merged feature branch.
     gone = "!f() { git fetch -p && git branch --format=\"%(refname:short) %(upstream:track) %(HEAD)\" | awk '$2==\"[gone]\" && $3!=\"*\" && $1!=\"main\" && $1!=\"master\" {print $1}'; }; f"
     rm-gone = "!f() { git gone | while read branch_name; do git branch -D \"$branch_name\"; done; }; f"
+    # Checks out the named branch, or dev when the repo has one and main
+    # otherwise, then pulls and deletes branches whose upstream is gone.
+    freshen = "!f() { b=\"$1\"; if [ -z \"$b\" ]; then if git rev-parse --verify --quiet dev >/dev/null || git rev-parse --verify --quiet origin/dev >/dev/null; then b=dev; else b=main; fi; fi; git checkout \"$b\" && git pull --prune && git rm-gone; }; f"
     # Enables blame.ignoreRevsFile only when .git-blame-ignore-revs exists at
     # the repo's top level. Plain `git blame` fails fatally if that config
     # points at a file that doesn't exist, so repos without one don't need a
