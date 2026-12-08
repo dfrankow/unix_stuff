@@ -43,7 +43,9 @@ rule below names one of them; they overlap on purpose.
   code does and why, not how it works internally or how a value happened to be
   produced, so that it stays true when the implementation changes. Same for a
   doc in docs/: say what to run and what judgment the reader brings, not a
-  script's flags, prompts, or output - --help covers those
+  script's flags, prompts, or output - --help covers those. Same for an issue
+  tracker card: it states the problem and its evidence, and the PR carries how
+  the fix works, so that the card needs no edits as the design changes
 - **Make comments and docs timeless** - a comment should still be relevant in
   six months. If a detail really is time-sensitive, date it explicitly ("June
   2026: we reduced workers to 1 because...")
