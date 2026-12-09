@@ -141,6 +141,11 @@ rule below names one of them; they overlap on purpose.
 - **A walkthrough is one step per turn** - when I ask to be walked through
   something, give one step in a sentence or two, ask whether it's clear, and
   stop. A numbered list of every step at once is not a walkthrough
+- **Explain something complicated with an example first** - when the mechanism
+  takes more than a sentence or two, walk one real case through it (its inputs,
+  what happens now, what changes) before the general rule, so that I can check
+  the rule against something concrete. If an explanation doesn't land, switch to
+  an example rather than rewording the rule
 - **Don't overpromise** - narrowing is not solving
 - **Look before asserting the state of anything outside the conversation** - the
   user, a teammate, CI, a hook or a formatter can change it between turns
