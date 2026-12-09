@@ -293,6 +293,10 @@ exceptions if I want to preserve history of a long branch.
 - **Push your own branches; never main, master or dev** - a guard in
   .agent.checks.sh refuses an agent's push to any of those, so that they change
   only through a pull request or a person at a terminal
+- **A push that answers a review comment also answers its thread** - reply
+  naming the commit and resolve the thread, unasked, so that I don't have to
+  check. That includes a later commit that replaces the fix a reply already
+  named
 
 ### File Operations
 
