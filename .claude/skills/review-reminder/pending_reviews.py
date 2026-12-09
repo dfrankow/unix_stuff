@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Write an HTML list of your open PRs that wait on a requested reviewer.
+"""Print your open PRs that wait on a requested reviewer, grouped by reviewer.
 
 Lists open PRs you authored in one GitHub organization that still have a
-pending review request to a person or team, oldest first. A PR's age is the
-time since you first requested a person or team, so that requests to bots
-such as Copilot don't make a PR look older or count as a reviewer.
+pending review request to a person or team. Each reviewer gets a heading and a
+numbered list of their PRs, oldest first. A PR's age is the time since you
+first requested a person or team, so that requests to bots such as Copilot
+don't make a PR look older or count as a reviewer.
 
-Opened in a browser and copied, the list pastes into Slack with its links
-intact. Reviewers appear as "@<Slack name>" from a JSON map of GitHub login to
-Slack display name; the script fails, naming each login it can't map, so that
-the reminder never goes out with someone left unmentioned.
+The output is plain text with bare URLs, so that it pastes into Slack with its
+numbers and links intact. Headings are Slack display names from a JSON map of
+GitHub login to Slack name. The script fails, naming each login it can't map,
+so that the reminder never goes out with someone left out.
 """
 
 import argparse
-import html
 import json
 import subprocess
 import sys
@@ -77,7 +77,6 @@ def pending_rows(prs: list[dict]) -> list[dict]:
             rows.append(
                 {
                     "first_requested": min(requested_at),
-                    "label": f"{pr['repository']['name']}#{pr['number']}",
                     "title": pr["title"],
                     "url": pr["url"],
                     "reviewers": reviewers,
@@ -92,24 +91,22 @@ def short_date(timestamp: str) -> str:
 
 
 def render(rows: list[dict], slack_names: dict[str, str]) -> str:
-    items = []
+    by_name: dict[str, list[dict]] = {}
     for row in rows:
-        mentions = ", ".join(
-            f"@{html.escape(slack_names[reviewer_key(reviewer)])}"
-            for reviewer in row["reviewers"]
+        for reviewer in row["reviewers"]:
+            by_name.setdefault(slack_names[reviewer_key(reviewer)], []).append(row)
+    sections = [
+        "\n".join(
+            [name]
+            + [
+                f"{idx}. {row['url']} - {row['title']}, "
+                f"since {short_date(row['first_requested'])}"
+                for idx, row in enumerate(name_rows, start=1)
+            ]
         )
-        items.append(
-            f'<li><a href="{html.escape(row["url"])}">{html.escape(row["label"])}</a> '
-            f"{html.escape(row['title'])} – {mentions}, "
-            f"since {short_date(row['first_requested'])}</li>"
-        )
-    body = "\n".join(items)
-    return (
-        '<!doctype html>\n<html><head><meta charset="utf-8">'
-        "<title>Review reminder</title></head>\n<body>\n"
-        "<p>PRs waiting for review, oldest first:</p>\n"
-        f"<ul>\n{body}\n</ul>\n</body></html>\n"
-    )
+        for name, name_rows in by_name.items()
+    ]
+    return "\n\n".join(["PRs waiting for review, oldest first:"] + sections) + "\n"
 
 
 def main() -> None:
@@ -121,7 +118,6 @@ def main() -> None:
         default=Path.home() / ".config/review-reminder/slack_names.json",
         help="JSON map of GitHub login (or team slug) to Slack display name",
     )
-    parser.add_argument("--output", type=Path, required=True, help="HTML file to write")
     args = parser.parse_args()
 
     slack_names = (
@@ -138,8 +134,7 @@ def main() -> None:
         for login, name in sorted(missing.items()):
             print(f"No Slack name for {login} ({name})", file=sys.stderr)
         sys.exit(f"Add them to {args.slack_names}")
-    args.output.write_text(render(rows, slack_names))
-    print(f"{len(rows)} PRs written to {args.output}")
+    print(render(rows, slack_names), end="")
 
 
 if __name__ == "__main__":
