@@ -260,10 +260,11 @@ exceptions if I want to preserve history of a long branch.
   (clinical, design). Keep it below the line so that it stays out of git log
 - **Use backticks in that top section only when the text would misread without
   them** - git log shows them literally, so plain names read better
-- **Before merging the bottom of a PR stack, retarget the next PR to main** -
-  `gh pr edit <next> --base main`, then merge with `--delete-branch`. Deleting a
-  branch that a PR is based on closes that PR, and a closed PR cannot be
-  reopened until its base branch is pushed back. After the merge, if
+- **Merge the bottom of a PR stack without retargeting the next PR** - when a PR
+  is merged and its head branch deleted, GitHub moves every open PR based on
+  that branch to the merged PR's base
+  (https://github.blog/changelog/2020-05-19-pull-request-retargeting), so the
+  next PR stays open and needs no hand edit. After the merge, if
   `git log origin/main..origin/<branch>` still lists the merged PR's commits,
   merge main into the branch so that the PR's diff shows only its own changes
 
