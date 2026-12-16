@@ -94,8 +94,9 @@ genuinely impairs understanding.
 Open the terminal report with one line: "Risk N/5 (label, definition): reason",
 the definition copied from the scale below and the reason in a few words, such
 as "Risk 2/5 (low, visible but contained): internal tool shows a wrong action".
-It is for the user, to decide how hard to look; never post it. Higher is
-riskier. Score the whole PR by what happens if its riskiest change is wrong:
+It tells the user and the author how hard to look, so it is the first line of
+the posted review too. Higher is riskier. Score the whole PR by what happens if
+its riskiest change is wrong:
 
 - 5 severe: exposes PHI or other personal data, loses money or data, or opens a
   security hole, and is hard to undo (auth, billing, destructive migrations,
@@ -152,8 +153,8 @@ review.
 
 ## 6. Posting
 
-Print the review in the terminal first, under the risk line. Show the exact text
-before posting anything to GitHub, and post only when the user says to — a
-review is outward-facing and there is no clean undo.
+Print the review in the terminal first, opening with the risk line. Show the
+exact text before posting anything to GitHub, and post only when the user says
+to — a review is outward-facing and there is no clean undo.
 
 Keep the terminal summary to a few lines, not a categorized breakdown.
