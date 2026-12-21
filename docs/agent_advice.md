@@ -158,11 +158,13 @@ rule below names one of them; they overlap on purpose.
   version is deployed. For git state, see Repository State below
 - **Never use Markdown blockquotes (`> `)** - the leading `> ` is selected along
   with the text and has to be stripped by hand.
-- **Put text I should read in plain prose, not a fenced code block** - the
-  terminal doesn't wrap a fence, so a long line ends in "..." and I can't read
-  it. That covers drafts you will post for me: a review, a PR or card comment, a
-  message. A fence holds only short-line text I will paste myself, such as a
-  command or a config snippet
+- **Put text I should read in plain prose, not a fenced code block or a wide
+  table** - the terminal wraps neither, so a long line or cell ends in "..." and
+  I can't read it. That covers drafts you will post for me: a review, a PR or
+  card comment, a message. A fence holds only short-line text I will paste
+  myself, such as a command or a config snippet. A table holds only short cells,
+  such as numbers, states and short names. A URL, a path or a sentence goes in a
+  bulleted list
 
 ## General Code Style (Language-Independent)
 
