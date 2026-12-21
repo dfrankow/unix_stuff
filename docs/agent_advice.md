@@ -157,10 +157,12 @@ rule below names one of them; they overlap on purpose.
   last read, a background job is still running, an issue is still open, or which
   version is deployed. For git state, see Repository State below
 - **Never use Markdown blockquotes (`> `)** - the leading `> ` is selected along
-  with the text and has to be stripped by hand. Anything meant to be copied - a
-  prompt for another tool, a command, a config snippet, a message to send
-  someone - goes in a fenced code block. Anything not meant to be copied is just
-  prose.
+  with the text and has to be stripped by hand.
+- **Put text I should read in plain prose, not a fenced code block** - the
+  terminal doesn't wrap a fence, so a long line ends in "..." and I can't read
+  it. That covers drafts you will post for me: a review, a PR or card comment, a
+  message. A fence holds only short-line text I will paste myself, such as a
+  command or a config snippet
 
 ## General Code Style (Language-Independent)
 

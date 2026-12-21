@@ -27,8 +27,10 @@ its numbers and links intact.
    longest waiting. Keep each URL and replace the title with one sentence on why
    it matters, such as what it unblocks. Combine PRs that make the same change
    in several repos into one item.
-4. Give the result in a fenced code block for the user to paste. Names are plain
-   text, so the user types @ before a name to mention the person.
+4. Show the result as plain prose, and copy the same text to the clipboard with
+   pbcopy so that the user pastes it without picking it out of the terminal.
+   Names are plain text, so the user types @ before a name to mention the
+   person.
 
 ## What counts
 
