@@ -251,25 +251,24 @@ exceptions if I want to preserve history of a long branch.
 - **Ask before opening a pull request while I'm still shaping the work** - a
   follow-up request in the same conversation belongs on the same branch, so that
   one piece of work is one pull request and one CI run
-- **Start the description with the squash-merge message** - a title-sized
-  summary and a few short bullets covering the whole PR, so that it can be
-  pasted as the squash commit body. The description is the only copy: no
-  separate squash-message file. When later commits change what the PR does,
-  update that top section. Anything else (approaches tried and dropped,
-  follow-ups) goes below a `---` line and stays short, so it stays out of git
-  log
+- **Start the description with the squash-merge message** - a few short bullets
+  covering the whole PR, so that it can be pasted as the squash commit body. The
+  PR title is the summary line, so the description doesn't repeat it. The
+  description is the only copy: no separate squash-message file. When later
+  commits change what the PR does, update that top section. Anything else
+  (approaches tried and dropped, follow-ups) goes below a `---` line and stays
+  short, so it stays out of git log
 - **End the description with a Testing section** - two or three bullets below
   the `---` line saying what a reviewer should check to approve: what to run and
   what its output should show, or the judgment call the PR asks of them
   (clinical, design). Keep it below the line so that it stays out of git log
 - **Use backticks in that top section only when the text would misread without
   them** - git log shows them literally, so plain names read better
-- **Merge the bottom of a PR stack without retargeting the next PR** - when a PR
-  is merged and its head branch deleted, GitHub moves every open PR based on
-  that branch to the merged PR's base
-  (https://github.blog/changelog/2020-05-19-pull-request-retargeting), so the
-  next PR stays open and needs no hand edit. After the merge, if
-  `git log origin/main..origin/<branch>` still lists the merged PR's commits,
+- **Retarget the next PR before merging the bottom of a PR stack** - run
+  `gh pr edit <next> --base <merged PR's base>` first. In December 2026,
+  `gh pr merge --delete-branch` closed the next PR instead of retargeting it,
+  and reopening it took pushing the deleted base branch back. After the merge,
+  if `git log origin/main..origin/<branch>` still lists the merged PR's commits,
   merge main into the branch so that the PR's diff shows only its own changes
 
 ### Repository State

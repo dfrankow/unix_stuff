@@ -48,10 +48,12 @@ Follow git-commit skill rules:
 
 Replace the top section of the current branch's PR description (everything above
 the first `---` line, or the whole description if there is none) with the
-message, using `gh pr edit --body-file`. Keep everything from the `---` line
-down unchanged. The first line of the message also becomes the PR title
-(`gh pr edit --title`). If the branch has no PR, show the message in the reply
-instead. Write no separate message file.
+message body, using `gh pr edit --body-file`. Keep everything from the `---`
+line down unchanged. The PR title is the message's summary line, so that the
+description holds only the body: put the summary in the title
+(`gh pr edit --title`), never as a first line of the description. If the branch
+has no PR, show the message in the reply instead. Write no separate message
+file.
 
 ## Implementation
 
