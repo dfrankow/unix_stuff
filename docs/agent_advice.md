@@ -82,6 +82,9 @@ rule below names one of them; they overlap on purpose.
 
 ### Docs
 
+- **Read a rule's history before reversing it** - `git log -L` on the lines. If
+  it has flipped before, one new observation won't settle it: record both
+  outcomes, or replace the rule with a script that works either way
 - **Say it once** - a constraint belongs in one canonical place, with everything
   else pointing there. The same hazard explained in a docstring, its mirror in
   another language, and the README is three copies to keep true.
@@ -264,11 +267,9 @@ exceptions if I want to preserve history of a long branch.
   (clinical, design). Keep it below the line so that it stays out of git log
 - **Use backticks in that top section only when the text would misread without
   them** - git log shows them literally, so plain names read better
-- **Retarget the next PR before merging the bottom of a PR stack** - run
-  `gh pr edit <next> --base <merged PR's base>` first. In December 2026,
-  `gh pr merge --delete-branch` closed the next PR instead of retargeting it,
-  and reopening it took pushing the deleted base branch back. After the merge,
-  if `git log origin/main..origin/<branch>` still lists the merged PR's commits,
+- **Squash-merge with `~/unix_stuff/bin/merge_stacked_pr.py`** - so that PRs
+  based on the merged branch stay open. After the merge, if
+  `git log origin/main..origin/<branch>` still lists the merged PR's commits,
   merge main into the branch so that the PR's diff shows only its own changes
 
 ### Repository State
