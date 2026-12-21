@@ -28,6 +28,13 @@ loaded:
         {"type": "command", "command": "~/unix_stuff/agent_hooks/session-title"}
       ]
     }
+  ],
+  "Stop": [
+    {
+      "hooks": [
+        {"type": "command", "command": "~/unix_stuff/agent_hooks/block_unwrapped_lines.py"}
+      ]
+    }
   ]
 }
 ```
