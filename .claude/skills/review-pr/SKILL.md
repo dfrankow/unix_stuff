@@ -127,6 +127,10 @@ Blocking.
 - Anchor each point to `file:line`.
 - Don't claim more than you checked. A point resting on something you could not
   confirm says so in that point.
+- A check you ran is not a finding. Digging up a gap tempts you to report it so
+  that the work shows. Keep a point only if you can name the input or state that
+  makes it go wrong and who that hurts. A point that ends by explaining why it
+  does no harm has argued itself out of the review, so cut it.
 - Note what is genuinely good, briefly, where it is worth noting — not as
   padding.
 - If you found nothing blocking, say so in a line rather than manufacturing
