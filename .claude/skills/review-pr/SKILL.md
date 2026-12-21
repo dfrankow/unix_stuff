@@ -119,6 +119,9 @@ Blocking.
   after that if you have a good one; never lead with the action or bold it as
   the ask. Solving it is the author's problem, and leading with a prescribed fix
   skips past whether they agree the problem is real.
+- Make the problem sentence say why the author should care: what goes wrong, and
+  for whom. Then give a proposed fix in one short, plain sentence. Add a detail
+  only when the author would otherwise ask "is this real?" or "how?"
 - Say plainly which points are blocking and which are not. Do not inflate a nit
   into a blocker; do not soften a real defect into a question.
 - Anchor each point to `file:line`.
@@ -156,5 +159,10 @@ review.
 Print the review in the terminal first, opening with the risk line. Show the
 exact text before posting anything to GitHub, and post only when the user says
 to — a review is outward-facing and there is no clean undo.
+
+Post it as one review whose type follows the findings, so that the PR's review
+state matches what the text says: request changes when anything is under
+Blocking, approve when nothing is. GitHub can't change a posted review's type,
+so pick it before posting.
 
 Keep the terminal summary to a few lines, not a categorized breakdown.
