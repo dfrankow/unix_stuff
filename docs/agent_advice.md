@@ -132,6 +132,10 @@ rule below names one of them; they overlap on purpose.
   complete but hides the size. "Adds 45 errors".
 - **Use literal verbs** - "falls through to the default" and "costs" are
   metaphors to translate. "The request gets the default timeout".
+- **Make people the actors** - when a person did something, name the person, not
+  the thing they used or made. "The author dropped the section", not "the draft
+  dropped the section". "We stopped showing prices", not "the page stopped
+  showing prices".
 - **If one rewrite does not land, stop rewording** - a reader who still does not
   understand is missing a fact or has caught a false one. Ask what they think
   the sentence says, or go verify the claim
