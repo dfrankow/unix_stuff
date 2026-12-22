@@ -130,6 +130,11 @@ rule below names one of them; they overlap on purpose.
   reader must learn. Say what changes, each time.
 - **Give a cost its number** - "costs accuracy" or "hurts recall" sounds
   complete but hides the size. "Adds 45 errors".
+- **Don't make me do arithmetic** - a sentence about a table uses numbers that
+  appear in the table. Where the point is a difference, give the difference its
+  own column. "3.0 fewer questions" under a table that shows only 18.8 and 15.8
+  makes the reader subtract to check the sentence. The same goes for any other
+  analysis a reader would have to redo to follow a sentence
 - **Use literal verbs** - "falls through to the default" and "costs" are
   metaphors to translate. "The request gets the default timeout".
 - **Make people the actors** - when a person did something, name the person, not
