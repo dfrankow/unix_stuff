@@ -130,6 +130,10 @@ rule below names one of them; they overlap on purpose.
   reader must learn. Say what changes, each time.
 - **Give a cost its number** - "costs accuracy" or "hurts recall" sounds
   complete but hides the size. "Adds 45 errors".
+- **Define a term before using it, where a skimmer will see it** - give the term
+  its own bullet or bold label above its first use, not a clause inside a
+  paragraph. This includes the row and column names of a table. When an edit
+  adds a term or moves a section up, check only the terms in that edit
 - **Don't make me do arithmetic** - a sentence about a table uses numbers that
   appear in the table. Where the point is a difference, give the difference its
   own column. "3.0 fewer questions" under a table that shows only 18.8 and 15.8
