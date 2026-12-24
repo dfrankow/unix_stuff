@@ -1,18 +1,22 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 """Send a reply back for a rewrite when a fence or table in it is too wide.
 
 The terminal wraps prose but cuts a long code-fence line or a wide table
 row with "...", so the reader never sees the rest. This Stop hook measures
-the fences and tables in the assistant text since the user's last message
-against the terminal's width, and blocks the stop with a reason to rewrite
-when one does not fit.
+the fences and tables in the turn's final reply against the terminal's
+width, and blocks the stop with a reason to rewrite when one does not fit.
 
 Reads the Stop payload on stdin and prints a block decision, or nothing.
-It does nothing outside a terminal. A rewrite is checked on its own, apart
-from the reply it replaces, and after MAX_REWRITES the hook lets the turn
-end and tells the user it gave up, so that a rewrite that keeps failing
-cannot loop.
+It takes the reply from the payload, since the transcript file can lag
+behind it. It does nothing outside a terminal. After MAX_REWRITES the hook
+lets the turn end and tells the user it gave up, so that a rewrite that
+keeps failing cannot loop.
+
+It runs on the system Python, so that a project's .python-version cannot
+pick an interpreter this machine lacks. That Python can be as old as 3.9.
 """
+
+from __future__ import annotations
 
 import json
 import os
@@ -120,45 +124,22 @@ def too_wide(text: str, width: int) -> list[str]:
     return problems
 
 
-def turn_text(transcript_path: str, start: int) -> str:
-    """Return the assistant text after byte start, since the user's last message."""
-    texts: list[str] = []
-    with open(transcript_path, encoding="utf-8") as transcript:
-        transcript.seek(start)
-        for line in transcript:
-            entry = json.loads(line)
-            content = entry.get("message", {}).get("content")
-            if entry.get("type") == "user" and not entry.get("isMeta"):
-                is_tool_result = isinstance(content, list) and any(
-                    block.get("type") == "tool_result" for block in content
-                )
-                if not is_tool_result:
-                    texts = []
-            elif entry.get("type") == "assistant" and isinstance(content, list):
-                texts.extend(
-                    block["text"] for block in content if block.get("type") == "text"
-                )
-    return "\n".join(texts)
-
-
 def main() -> None:
-    """Check this turn's newest text, and block or give up as the rewrite count allows.
+    """Check the final reply, and block or give up as the rewrite count allows.
 
-    The state file holds the transcript size at the last block and the
-    rewrites asked for so far. A stop that no hook caused starts a new turn,
-    so it discards the state.
+    The state file holds the rewrites asked for so far. A stop that no hook
+    caused starts a new turn, so it discards the state.
     """
     payload = json.load(sys.stdin)
-    transcript_path = payload["transcript_path"]
     state_path = STATE_DIR / f"{payload['session_id']}.json"
-    state = {"start": 0, "rewrites": 0}
+    rewrites = 0
     if payload["stop_hook_active"] and state_path.exists():
-        state = json.loads(state_path.read_text(encoding="utf-8"))
+        rewrites = json.loads(state_path.read_text(encoding="utf-8"))["rewrites"]
     state_path.unlink(missing_ok=True)
     width = terminal_width()
     if width is not None:
-        problems = too_wide(turn_text(transcript_path, state["start"]), width - MARGIN)
-        if problems and state["rewrites"] >= MAX_REWRITES:
+        problems = too_wide(payload["last_assistant_message"], width - MARGIN)
+        if problems and rewrites >= MAX_REWRITES:
             message = (
                 f"block_unwrapped_lines.py gave up after {MAX_REWRITES} rewrites. Still too wide "
                 f"for {width} columns: {'; '.join(problems)}"
@@ -166,11 +147,9 @@ def main() -> None:
             print(json.dumps({"systemMessage": message}))
         elif problems:
             STATE_DIR.mkdir(exist_ok=True)
-            state = {
-                "start": os.path.getsize(transcript_path),
-                "rewrites": state["rewrites"] + 1,
-            }
-            state_path.write_text(json.dumps(state), encoding="utf-8")
+            state_path.write_text(
+                json.dumps({"rewrites": rewrites + 1}), encoding="utf-8"
+            )
             reason = (
                 f'The terminal is {width} columns wide and cuts what doesn\'t fit with "...", '
                 f"so the user can't read: {'; '.join(problems)}. Send the same content again so "
