@@ -31,9 +31,9 @@ without saying so:
    first and the prose after, and the prose stays out of the total.
 
 Entries before an "Invoiced through: <date>" line in the journal are frozen:
-their problems collapse to a one-line count and their Hours: lines are never
-rewritten, because the invoice has already gone out. One such line accumulates
-per invoice, and the latest date among them wins; --since overrides them all.
+their problems are not reported and their Hours: lines are never rewritten,
+because the invoice has already gone out. One such line accumulates per
+invoice, and the latest date among them wins; --since overrides them all.
 
 Keep this script self-contained: standard library only, no imports from the
 rest of unix_stuff. It gets run on machines where this repo isn't on the path.
@@ -147,11 +147,12 @@ def normalize_text_times(time_str):
 def parse_time_range(time_str):
     """Parse a time range like '9:45-1:17' and return hours as float.
 
+    Rounds to one decimal, except that exact quarter hours such as 1.25 are kept.
+
     Handles:
     - Simple hour ranges: '9-10' -> 1.0
     - Ranges with minutes: '9:45-1:17' -> 3.5 (crosses noon)
     - Text times: '11-noon' -> 1.0, 'noon-1:30' -> 1.5
-    - Quarter-hour rounding: '12:40-1:13' -> 0.6 (33 min rounds to 0.55)
 
     >>> parse_time_range('9-10')
     1.0
@@ -163,6 +164,8 @@ def parse_time_range(time_str):
     3.5
     >>> parse_time_range('12:40-1:13')
     0.6
+    >>> parse_time_range('1-2:15')
+    1.25
     >>> parse_time_range('noon-1:30')
     1.5
     >>> parse_time_range('11:30-noon')
@@ -317,17 +320,38 @@ def find_hours_line(lines, date_idx):
     return None
 
 
+def day_total(hours_list):
+    """Total a day's hours to one decimal, leaving a lone range as it is.
+
+    >>> day_total([1.25]), day_total([1.2, 2.6, 4.0])
+    (1.25, 7.8)
+    """
+    return hours_list[0] if len(hours_list) == 1 else round(sum(hours_list), 1)
+
+
 def format_hours_line(hours_list):
-    """Format hours list into a Hours: line with calculation."""
+    """Format hours list into a Hours: line with calculation.
+
+    >>> format_hours_line([1.25, 2.6])
+    'Hours: 1.25 + 2.6 = 3.9'
+    """
     if not hours_list:
         return "Hours:"
 
-    total = sum(hours_list)
     parts = [str(h) for h in hours_list]
 
     if len(parts) == 1:
         return f"Hours: {parts[0]}"
-    return f"Hours: {' + '.join(parts)} = {round(total, 1)}"
+    return f"Hours: {' + '.join(parts)} = {day_total(hours_list)}"
+
+
+def align_hours(hours):
+    """Format hours for a column, with a space in place of a second decimal of 0.
+
+    >>> align_hours(65.25), align_hours(7.8)
+    (' 65.25', '  7.8 ')
+    """
+    return re.sub(r"0$", " ", f"{hours:6.2f}")
 
 
 def parse_journal(journal_path):
@@ -362,7 +386,7 @@ def parse_journal(journal_path):
 
         hours_list, malformed = scan_time_ranges(lines, hours_idx)
 
-        total_hours = sum(hours_list)
+        total_hours = day_total(hours_list)
         if already_calculated:
             # Trust the number already on the line.
             stated = SUMMED_TOTAL_PATTERN.search(
@@ -438,7 +462,7 @@ def monthly_totals(results):
         hours, days = totals.get(month, (0.0, 0))
         totals[month] = (hours + result["hours"], days + 1)
     return [
-        (month, round(hours, 1), days)
+        (month, round(hours, 2), days)
         for month, (hours, days) in sorted(totals.items())
     ]
 
@@ -508,26 +532,8 @@ def resolve_cutoff(args, lines, parser):
 
 
 def report_problems(problems, cutoff):
-    """Print the problems, and return True if any of them still need fixing.
-
-    Already-invoiced entries get a one-line count rather than a list: they are
-    not going to be fixed, so the detail is just noise on every run.
-    """
-    invoiced = []
-    current = []
-    for problem in problems:
-        if is_frozen(problem.date, cutoff):
-            invoiced.append(problem)
-        else:
-            current.append(problem)
-
-    if invoiced:
-        # Enough of a pointer to go look, without listing every one.
-        latest = sorted({p.date for p in invoiced if p.date}, reverse=True)[:3]
-        dates = ", ".join(f"{d:%Y-%m-%d}" for d in latest)
-        detail = f" (latest: {dates})" if dates else ""
-        print(f"{len(invoiced)} warnings before {cutoff:%Y-%m-%d}{detail}")
-
+    """Print problems in not-yet-invoiced entries, and return True if any."""
+    current = [p for p in problems if not is_frozen(p.date, cutoff)]
     if not current:
         return False
 
@@ -540,6 +546,17 @@ def report_problems(problems, cutoff):
             "'Invoiced through: <date>' to the journal, or pass --since)"
         )
     return True
+
+
+def print_latest_month(results):
+    """Print each day of the latest month, so that an implausible day stands out."""
+    latest_month = max((f"{r['date']:%Y-%m}" for r in results), default="")
+    print("Latest month by day:")
+    for result in sorted(results, key=lambda r: r["date"]):
+        date = result["date"]
+        if f"{date:%Y-%m}" == latest_month:
+            hours = align_hours(result["hours"])
+            print(f"  {date:%b} {date.day:2}, {date.year}: {hours}")
 
 
 def main():
@@ -573,20 +590,20 @@ def main():
         print("No updates needed.")
     else:
         print(f"Updated Hours: for {len(pending)} dates:")
-        for result in pending:
-            print(f"  {result['date_str']}: {result['hours']}")
-        print(f"diff {journal_path} {updated_journal_path}")
+        print(f"tkdiff {journal_path} {updated_journal_path}")
         print(f"mv {updated_journal_path} {journal_path}")
 
     create_tsv(results, tsv_path)
-    print(f"{tsv_path}: {len(results)} entries")
+
+    print_latest_month(results)
 
     # Invoicing is monthly, so only the not-yet-invoiced months are worth totalling.
     if cutoff is not None:
         print(f"Entries before {cutoff:%Y-%m-%d} are already invoiced.")
     uninvoiced = [r for r in results if not is_frozen(r["date"], cutoff)]
     for month, hours, days in monthly_totals(uninvoiced):
-        print(f"  {month}: {hours} hours over {days} day{'s' if days != 1 else ''}")
+        day_word = "day" if days == 1 else "days"
+        print(f"  {month}: {align_hours(hours)} hours over {days:2} {day_word}")
 
     if report_problems(collect_problems(lines, results), cutoff):
         sys.exit(1)
