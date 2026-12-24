@@ -274,11 +274,13 @@ exceptions if I want to preserve history of a long branch.
   commits change what the PR does, update that top section. Anything else
   (approaches tried and dropped, follow-ups) goes below a `---` line and stays
   short, so it stays out of git log
-- **Make the first bullet "Why this PR:", in bold** - one short sentence on the
-  problem and who or what it affects, such as "one flag with an unanswered
-  question blocks its whole encounter set, which failed on prod 13 times in
-  December". It's part of the squash-merge message, so git log keeps it. The
-  bold is for GitHub, and the asterisks in git log are fine
+- **Make the first bullet "Why this PR:", in bold** - one short sentence
+  answering "why did we create this PR?": what happened, or what we were doing,
+  that led to it, not a benefit or a claim it supports. For a bug, "one
+  malformed row stopped the nightly import, which failed 13 times in December".
+  For a tool, "we needed to compare two config files while debugging a failed
+  deploy". It's part of the squash-merge message, so git log keeps it. The bold
+  is for GitHub, and the asterisks in git log are fine
 - **End the description with a Testing section** - two or three bullets below
   the `---` line saying what a reviewer should check to approve: what to run and
   what its output should show, or the judgment call the PR asks of them
