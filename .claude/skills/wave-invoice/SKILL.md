@@ -1,14 +1,23 @@
 ---
 name: wave-invoice
-description: Enter the user's daily hours from ~/hours.tsv into a Wave (waveapps.com) invoice through Claude in Chrome. Use when asked to fill in, add hours to, or update a Wave invoice, or for /wave-invoice.
+description: Enter the user's daily hours from ~/hours.tsv into a Wave (waveapps.com) invoice through Claude in Chrome. Use when asked to create, fill in, add hours to, or update a Wave invoice, or for /wave-invoice.
 ---
 
 # Enter hours into a Wave invoice
 
-Adds one invoice line per day worked. Needs the invoice's edit URL from the
-user, which looks like
-`https://next.waveapps.com/<business id>/invoices/<invoice id>/edit`, and which
-days to enter (by default, the latest month in the hours file).
+Adds one invoice line per day worked, by default for the latest month in the
+hours file.
+
+- `/wave-invoice <edit URL>` - fill in an existing invoice, whose URL looks like
+  `https://next.waveapps.com/<business id>/invoices/<invoice id>/edit`
+- `/wave-invoice new` - start a new invoice. With no argument, ask which one
+
+`~/.config/wave-invoice/config.json` holds the user's own values. If the file is
+missing, ask the user for them and write it:
+
+- `invoice_list_url`: `https://next.waveapps.com/<business id>/invoices`
+- `customer`: the customer's name as Wave shows it under "Bill to"
+- `item`: the name of the Wave item to use for each line
 
 Use the browser rather than Wave's API, which needs a registered application.
 
@@ -23,12 +32,28 @@ of this file.
    user's journal. If the journal is newer, ask the user to rerun the script
    first.
 
+## Start a new invoice (optional)
+
+Skip this when the user gave an edit URL. December 2026: these steps are
+untested, so take a screenshot after each one, and correct this section to match
+what the page does.
+
+1. Open `invoice_list_url` and look for an invoice to the same customer that
+   already covers the month, drafts included. If there is one, ask the user
+   whether to use it instead.
+2. Click "Create an invoice".
+3. Add the customer by picking the existing one that matches `customer`. If none
+   does, ask the user. Never create a new customer.
+4. Leave the invoice number and dates as Wave fills them in.
+
+If a step would save or send the invoice, stop and ask the user first.
+
 ## Look at the invoice first
 
-Open the URL in a tab from this session's group, wait about 5 seconds, then take
-a screenshot and read the page.
+For an existing invoice, open its URL in a tab from this session's group and
+wait about 5 seconds. Then take a screenshot and read the page.
 
-- Note the customer under "Bill to".
+- Check that "Bill to" shows `customer`. If it doesn't, ask the user.
 - Look for lines already there, and enter only the missing days so that nothing
   is billed twice. Line descriptions are dates such as 12/1. They sit in
   textboxes, which the page-text tool leaves out, so look at screenshots.
@@ -41,9 +66,8 @@ same as lines are added. "Add an item" is what the user may call "Add hours".
 For each day:
 
 1. Click "Add an item" by ref. This opens a picker with its search box focused.
-2. Wait 1 second, type the item's name, wait 2 seconds, press Return. The right
-   item is the one named for the "Bill to" customer. If no item clearly matches,
-   ask the user. Never choose "Create ... as a new item".
+2. Wait 1 second, type `item`'s value, wait 2 seconds, press Return. If the item
+   isn't in the list, ask the user. Never choose "Create ... as a new item".
 3. Wait 1 second. The new line appears with its description focused.
 4. Press cmd+a and type the date as month/day, such as `12/1`.
 5. Press Tab to reach Hours, press cmd+a, and type the hours, such as `8.0`.
