@@ -291,6 +291,8 @@ exceptions if I want to preserve history of a long branch.
   based on the merged branch stay open. After the merge, if
   `git log origin/main..origin/<branch>` still lists the merged PR's commits,
   merge main into the branch so that the PR's diff shows only its own changes
+- **Merge a docs-only PR as soon as I approve it** - don't wait for CI or a
+  deploy, since the commit hooks already checked the text
 
 ### Repository State
 
