@@ -281,6 +281,10 @@ exceptions if I want to preserve history of a long branch.
   For a tool, "we needed to compare two config files while debugging a failed
   deploy". It's part of the squash-merge message, so git log keeps it. The bold
   is for GitHub, and the asterisks in git log are fine
+- **Make the second bullet "Why it's worth having:", in bold** - one short
+  sentence naming the project goal it serves, or "Correct:" and what was wrong,
+  with the size of the gain if known. Work it out before building. If the gain
+  is small for the code it adds, or the evidence is thin, ask me first
 - **End the description with a Testing section** - two or three bullets below
   the `---` line saying what a reviewer should check to approve: what to run and
   what its output should show, or the judgment call the PR asks of them
